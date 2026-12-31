@@ -86,7 +86,8 @@ class RepositoryTests(unittest.TestCase):
         (self.root / ".claude-plugin").mkdir()
 
     def marketplace(self, plugins):
-        text = plugins if isinstance(plugins, str) else json.dumps({"name": "mk", "plugins": plugins})
+        text = plugins if isinstance(plugins, str) else json.dumps(
+            {"name": "mk", "allowCrossMarketplaceDependenciesOn": ["allowed"], "plugins": plugins})
         (self.root / validate.MARKETPLACE).write_text(text)
         return validate.check_marketplace(self.root).errors
 
@@ -102,7 +103,8 @@ class RepositoryTests(unittest.TestCase):
     def test_valid_marketplace(self):
         self.assertEqual(self.marketplace([
             {"name": "a", "source": "./", "strict": False, "skills": ["./a"], "dependencies": ["b", "other@mk"]},
-            {"name": "b", "source": "./", "strict": False, "skills": ["./b"]},
+            {"name": "b", "source": "./", "strict": False, "skills": ["./b"],
+             "dependencies": ["x@allowed", {"name": "y", "marketplace": "allowed"}, {"name": "a"}]},
             {"name": "other", "source": {"source": "git-subdir"}, "strict": False, "skills": ["./"]},
         ]), [])
 
@@ -120,6 +122,9 @@ class RepositoryTests(unittest.TestCase):
             ([plugin("a", "./a", "./b", "./c")], "lists './c'"),
             ([plugin("a", "./a", "b")], "lists 'b'"),
             ([plugin("a", "./a", "./b", dependencies=["c"])], "depends on 'c'"),
+            ([plugin("a", "./a", "./b", dependencies=["x@unlisted"])], "list 'unlisted' in"),
+            ([plugin("a", "./a", "./b", dependencies=[{"name": "x", "marketplace": "unlisted"}])],
+             "list 'unlisted' in"),
             ([plugin("a", "./a", "./b", dependencies="b")], "as lists"),
         ):
             with self.subTest(message=message):

@@ -40,7 +40,8 @@ The repository, checked when no skill directories are given:
   E012  ``.claude-plugin/marketplace.json``: plugin names are unique; each
         plugin has ``"strict": false``, since there is no plugin.json; each
         skill here is in exactly one plugin, as ``./<name>``; ``dependencies``
-        name other plugins of this marketplace
+        name other plugins of this marketplace, or plugins of a marketplace
+        listed in ``allowCrossMarketplaceDependenciesOn``
   E013  README.md links each skill to its section, as ``[<name>](#<name>)``
 
 Exit codes: 0 = all clear, 1 = one or more errors, 2 = usage/internal error.
@@ -236,6 +237,14 @@ def check_layout(repo_root: Path) -> Result:
 MARKETPLACE = Path(".claude-plugin") / "marketplace.json"
 
 
+def _dependency(entry: object) -> tuple[str, str | None]:
+    """The plugin and marketplace of ``name``, ``name@marketplace`` or an object with both."""
+    if isinstance(entry, dict):
+        return str(entry.get("name")), entry.get("marketplace")
+    name, _, marketplace = str(entry).partition("@")
+    return name, marketplace or None
+
+
 def check_marketplace(repo_root: Path) -> Result:
     """E012: every skill here belongs to exactly one Claude Code plugin."""
     result = Result()
@@ -244,7 +253,8 @@ def check_marketplace(repo_root: Path) -> Result:
         catalog = json.loads(path.read_text(encoding="utf-8"))
         plugins = catalog["plugins"]
         names = [plugin["name"] for plugin in plugins]
-        suffix = f"@{catalog['name']}"
+        marketplace = catalog["name"]
+        allowed = catalog.get("allowCrossMarketplaceDependenciesOn", [])
     except (OSError, ValueError, KeyError, TypeError) as exc:
         result.error("E012", path, f"cannot read the plugin names: {exc!r}")
         return result
@@ -261,11 +271,14 @@ def check_marketplace(repo_root: Path) -> Result:
             result.error("E012", path, f"plugin {name!r}: give 'skills' and 'dependencies' as lists")
             continue
         for dependency in dependencies:
-            needed = str(dependency).removesuffix(suffix)
-            if needed == name or needed not in names:
-                result.error(
-                    "E012", path, f"plugin {name!r} depends on {dependency!r}, not another plugin of this marketplace"
-                )
+            needed, source = _dependency(dependency)
+            if source not in (None, marketplace):
+                if source not in allowed:
+                    result.error("E012", path, f"plugin {name!r} depends on {dependency!r}; list {source!r} in "
+                                 "allowCrossMarketplaceDependenciesOn")
+            elif needed == name or needed not in names:
+                result.error("E012", path, f"plugin {name!r} depends on {dependency!r}, "
+                             "which is not another plugin of this marketplace")
         # A plugin with another source (an object, not a path) holds its skills in that repository
         if not isinstance(plugin.get("source"), str):
             continue
