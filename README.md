@@ -2,8 +2,6 @@
 
 Agent skills for working with [Neurodata Without Borders (NWB)](https://www.nwb.org/), the data standard for neurophysiology. Each skill is a folder with a `SKILL.md` file, plus the instructions and reference files that it uses. The skills are written for [Claude Code](https://docs.anthropic.com/en/docs/claude-code).
 
-These skills were developed by [CatalystNeuro](https://www.catalystneuro.com/) in [catalystneuro/claude-skills](https://github.com/catalystneuro/claude-skills) and moved here with their commit history. Earlier pull requests and issues are in that repository.
-
 | Skill | Purpose |
 |---|---|
 | [nwb-convert](#nwb-convert) | Convert a lab's data to NWB and publish it on DANDI |

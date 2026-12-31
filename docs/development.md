@@ -27,3 +27,7 @@ tox -e validate,security-static,security-deps
 | `security-llm` | A read-only review of each skill by Claude, using the prompt in [ci/skill-security-review.md](../ci/skill-security-review.md). It needs Claude Code and `ANTHROPIC_API_KEY`, so CI does not run it. For a change from outside the project, run it from a checkout of `main` on the skills in the pull request's checkout, so that the change cannot alter the review or read the key: `tox -e security-llm -- /path/to/pr/nwb-convert /path/to/pr/ndx-builder` |
 
 Passing checks do not guarantee that a skill is safe. The checks are adapted from [con/skills](https://github.com/con/skills).
+
+## History
+
+These skills were developed by [CatalystNeuro](https://www.catalystneuro.com/) in [catalystneuro/claude-skills](https://github.com/catalystneuro/claude-skills) and moved here with their commit history. Earlier pull requests and issues are in that repository.
