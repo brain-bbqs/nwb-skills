@@ -13,11 +13,10 @@ All the skills are in one plugin, `nwb-skills`.
 
 ### Claude Code
 
-Install [Claude Code](https://docs.anthropic.com/en/docs/claude-code/getting-started), then add this repository as a plugin marketplace and install the plugin:
+Install [Claude Code](https://docs.anthropic.com/en/docs/claude-code/getting-started), then install the plugin from this repository's marketplace:
 
 ```
-/plugin marketplace add NeurodataWithoutBorders/nwb-skills
-/plugin install nwb-skills
+/plugin install nwb-skills --marketplace NeurodataWithoutBorders/nwb-skills
 ```
 
 ### Claude app
