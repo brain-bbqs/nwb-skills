@@ -83,10 +83,34 @@ if git remote get-url origin &>/dev/null; then git push -u origin HEAD; fi
 Set up a uv virtual environment in the conversion repo directory.
 All packages should be installed via `uv` — never use bare `pip install`.
 
+Check whether uv is installed:
 ```bash
-# Ensure uv is installed
-which uv || (curl -LsSf https://astral.sh/uv/install.sh | sh)
+which uv
+```
 
+If it is missing, ask before installing it:
+
+```
+This conversion needs uv, a tool that installs Python packages. It keeps the packages for
+this conversion separate from your other Python installations. uv is not on this computer
+yet. Shall I install it?
+
+<choices>
+<choice>Yes, install uv</choice>
+<choice>No, I'll install it myself</choice>
+</choices>
+```
+
+- **Yes**: use the first of these that the computer has, and show the user the command you run:
+  `brew install uv`, `pipx install uv`, `python3 -m pip install --user uv`. If `which uv` still
+  finds nothing, add the directory it was installed to (often `~/.local/bin`) to `PATH`. If none
+  of them works, ask the user to install it.
+- **No**: point the user to https://docs.astral.sh/uv/getting-started/installation/. Go on with
+  the Opening Questions below, which do not need uv, and come back to this step once
+  `which uv` finds it.
+
+Then create the environment:
+```bash
 # Create venv in the conversion repo
 cd <repo_dir>
 uv venv
