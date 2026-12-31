@@ -27,11 +27,18 @@ class ReviewTests(unittest.TestCase):
 
     def test_process_failure_cannot_pass(self):
         with patch.object(review.subprocess, "run", return_value=subprocess.CompletedProcess(
-            [], 1, "VERDICT: SAFE", "failure"
+            [], 1, "SKILL: candidate\nVERDICT: SAFE\nFINDINGS: none\n\nSUMMARY: No findings.\n", "failure"
         )):
             self.assertEqual(review.review_skill(Path("candidate"), ["claude"])[0], "ERROR")
 
     def test_invalid_reports_cannot_pass(self):
-        for report in ["VERDICT: SAFE", "VERDICT: UNKNOWN", "VERDICT: SAFE\nVERDICT: HIGH"]:
+        for verdict, findings in (
+            ("UNKNOWN", " none"),
+            ("SAFE\nVERDICT: HIGH", " none"),
+            ("SAFE", "\n- [HIGH] Runs a download"),
+            ("LOW", "\n- [HIGH] Runs a download"),
+            ("HIGH", " none"),
+        ):
+            report = f"SKILL: candidate\nVERDICT: {verdict}\nFINDINGS:{findings}\n\nSUMMARY: One sentence.\n"
             with self.subTest(report=report):
                 self.assertEqual(review._parse_report("candidate", report), "ERROR")
