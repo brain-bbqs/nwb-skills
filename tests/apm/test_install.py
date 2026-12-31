@@ -84,3 +84,15 @@ def test_restore_from_lock(project, env, tmp_path):
     run("apm", "install", "--frozen", cwd=tmp_path, env=env)
     run("apm", "audit", "--ci", cwd=tmp_path, env=env)
     assert files(tmp_path / ".claude/skills") == files(project / ".claude/skills")
+
+
+def test_dependency_can_be_pinned(env, tmp_path):
+    """A project can choose its own version of dandiset-metadata next to nwb-convert."""
+    older = "0c36a8259434b2dd49f302f48d5e4b29e8dbd309"  # APM refuses it if nwb-convert asks for a branch
+    run("git", "init", "--quiet", cwd=tmp_path)
+    nwb_convert = f"{REPOSITORY}/nwb-convert#{VERSIONS['nwb-convert']}"
+    for package in (nwb_convert, f"dandi/dandi-skills/dandiset-metadata#{older}"):
+        run("apm", "install", package, "--target", "claude", cwd=tmp_path, env=env)
+    lock = yaml.safe_load((tmp_path / "apm.lock.yaml").read_text())
+    (locked,) = [entry for entry in lock["dependencies"] if entry["name"] == "dandiset-metadata"]
+    assert locked["resolved_commit"] == older

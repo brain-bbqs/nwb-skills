@@ -31,16 +31,16 @@ After an upload to DANDI, `nwb-convert` uses the `dandiset-metadata` skill, whic
 
 ### With APM
 
-[APM](https://microsoft.github.io/apm/) installs the skills for Claude Code and for other agents, and records which version of each skill a project uses. In the project's directory, run one or both of these:
+[APM](https://microsoft.github.io/apm/) installs the skills for Claude Code and for other agents, and records which version of each skill a project uses. [Install APM](https://microsoft.github.io/apm/getting-started/installation/) first, for example with `pip install apm-cli`. Then run one or both of these in the project's directory:
 
 ```bash
 apm install NeurodataWithoutBorders/nwb-skills/nwb-convert --target claude
 apm install NeurodataWithoutBorders/nwb-skills/ndx-builder --target claude
 ```
 
-This puts the skills in `.claude/skills/`, and `nwb-convert` brings `dandiset-metadata` with it. For agents that read `.agents/skills/`, such as Codex, use `--target agent-skills`. To install for all of your projects, add `--global`.
+This puts the skills in `.claude/skills/`, and `nwb-convert` brings `dandiset-metadata` with it. For agents that read `.agents/skills/`, such as Codex, use `--target agent-skills`, and for both, `--target claude,agent-skills`. To install for all of your projects, add `--global`.
 
-To choose a version, add it to the name: `NeurodataWithoutBorders/nwb-skills/nwb-convert#0.2.1`. In `apm.yml`, the same dependency is `{git: NeurodataWithoutBorders/nwb-skills, path: nwb-convert, ref: 0.2.1}`. The `ref` can also be a range such as `^0.2.1` or a full commit SHA. Each skill is its own package, so install the skills you want rather than the repository as a whole.
+To choose a version, add it to the name: `NeurodataWithoutBorders/nwb-skills/ndx-builder#0.1.0`. In `apm.yml`, the same dependency is `{git: NeurodataWithoutBorders/nwb-skills, path: ndx-builder, ref: 0.1.0}`. The `ref` can also be a range such as `^0.1.0` or a full commit SHA. Each skill is its own package, so install the skills you want rather than the repository as a whole.
 
 ## Available Skills
 
@@ -107,11 +107,9 @@ Create a [Neurodata Extension (NDX)](https://nwb-extensions.github.io/) for data
 
 ## Development
 
-The tests for `nwb-convert` are described in [tests/nwb-convert/README.md](tests/nwb-convert/README.md).
+Each skill has an `apm.yml` with its version, authors, license, and dependencies. When you change what a skill does, raise the `version` there in the same pull request: the major version if people have to change how they use the skill, the minor version for new or changed behavior, and the patch version for a clarification. Also raise the version of its plugin in `.claude-plugin/marketplace.json`. A plugin that holds only that skill has the same version.
 
-Each skill has an `apm.yml` with its version, authors, license, and dependencies. When you change what a skill does, raise the `version` there in the same pull request: the major version if people have to change how they use the skill, the minor version for new or changed behavior, and the patch version for a clarification. If the skill has its own plugin in `.claude-plugin/marketplace.json`, raise that version to match.
-
-Merging a new version to `main` releases it. The [tag-skills](.github/workflows/tag-skills.yml) workflow creates the tag that APM looks for, `<skill>--v<version>`, so do not create these tags by hand.
+Merging a new version to `main` releases it. The [tag-skills](.github/workflows/tag-skills.yml) workflow creates the tag that APM looks for, `<skill>--v<version>`, so do not create these tags by hand. Do not tag the repository as a whole either (`v0.1.0` or `0.1.0`), because APM would take that for a version of every skill. A tag is never moved, so if another pull request has released your version in the meantime, raise it again before you merge. Otherwise people who install by version do not get your change.
 
 A new skill needs an `apm.yml` that starts at `0.1.0`, a place in `.claude-plugin/marketplace.json`, and a section in this README. To check the packages by installing them with APM:
 
@@ -119,6 +117,8 @@ A new skill needs an `apm.yml` that starts at `0.1.0`, a place in `.claude-plugi
 pip install -r tests/apm/requirements.txt
 pytest tests/apm
 ```
+
+The tests for `nwb-convert` are described in [tests/nwb-convert/README.md](tests/nwb-convert/README.md).
 
 These skills were developed by [CatalystNeuro](https://www.catalystneuro.com/) in [catalystneuro/claude-skills](https://github.com/catalystneuro/claude-skills) and moved here with their commit history. Earlier pull requests and issues are in that repository.
 
