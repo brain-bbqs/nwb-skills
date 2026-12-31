@@ -1,0 +1,6 @@
+name: ndx-builder
+version: "0.1.0"
+description: "Create an NWB extension (NDX), from requirements to publishing"
+author: Ben Dichter
+license: MIT
+type: skill
