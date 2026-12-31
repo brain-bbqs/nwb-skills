@@ -2,6 +2,8 @@
 
 Agent skills for working with [Neurodata Without Borders (NWB)](https://www.nwb.org/), the data standard for neurophysiology. Each skill is a folder with a `SKILL.md` file, plus the instructions and reference files that it uses. The skills are written for [Claude Code](https://docs.anthropic.com/en/docs/claude-code).
 
+These skills were developed by [CatalystNeuro](https://www.catalystneuro.com/) in [catalystneuro/claude-skills](https://github.com/catalystneuro/claude-skills) and moved here with their commit history. Earlier pull requests and issues are in that repository.
+
 | Skill | Purpose |
 |---|---|
 | [nwb-convert](#nwb-convert) | Convert a lab's data to NWB and publish it on DANDI |
@@ -29,16 +31,16 @@ After an upload to DANDI, `nwb-convert` uses the `dandiset-metadata` skill, whic
 
 ### Agent Package Manager (APM)
 
-[APM](https://microsoft.github.io/apm/) installs the skills for Claude Code and for other agents, and records which version of each skill a project uses. [Install APM](https://microsoft.github.io/apm/getting-started/installation/) first, for example with `pip install apm-cli`. Then run one or both of these in the project's directory:
+[APM](https://microsoft.github.io/apm/) installs the skills for any compatible AI agent and records which versions and dependencies a project uses. [Install APM](https://microsoft.github.io/apm/getting-started/installation/) first, for example with `pip install apm-cli`.
+
+Then run the appropriate command from the project's directory:
 
 ```bash
-apm install NeurodataWithoutBorders/nwb-skills/nwb-convert --target claude
-apm install NeurodataWithoutBorders/nwb-skills/ndx-builder --target claude
+apm install NeurodataWithoutBorders/nwb-skills/nwb-convert NeurodataWithoutBorders/nwb-skills/ndx-builder --target claude  # For local Claude Code
+apm install NeurodataWithoutBorders/nwb-skills/nwb-convert NeurodataWithoutBorders/nwb-skills/ndx-builder --target agent-skills  # For others
 ```
 
-This puts the skills in `.claude/skills/`, and `nwb-convert` brings `dandiset-metadata` with it. For agents that read `.agents/skills/`, such as Codex, use `--target agent-skills`. If you use both, pass `--target claude,agent-skills` from the first install on. To install for all of your projects, add `--global`.
-
-To choose a version, add it to the name: `NeurodataWithoutBorders/nwb-skills/ndx-builder#0.1.0`. In `apm.yml`, the same dependency is `{git: NeurodataWithoutBorders/nwb-skills, path: ndx-builder, ref: 0.1.0}`. The `ref` can also be a range such as `^0.1.0` or a full commit SHA. Each skill is its own package, so install the skills you want rather than the repository as a whole.
+This puts the skills in `.claude/skills/` or `.agents/skills/`, respectively, and `nwb-convert` brings `dandiset-metadata` with it. To install for all of your projects, add `--global`.
 
 ## Available Skills
 
@@ -102,13 +104,3 @@ Create a [Neurodata Extension (NDX)](https://nwb-extensions.github.io/) for data
 ```
 /ndx-builder ndx-my-extension
 ```
-
-## Development
-
-See [docs/development.md](docs/development.md).
-
-These skills were developed by [CatalystNeuro](https://www.catalystneuro.com/) in [catalystneuro/claude-skills](https://github.com/catalystneuro/claude-skills) and moved here with their commit history. Earlier pull requests and issues are in that repository.
-
-## License
-
-MIT
