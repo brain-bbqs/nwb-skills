@@ -65,13 +65,16 @@ import sys
 import unicodedata
 from pathlib import Path
 
-from skill_common import find_skill_dirs
-
 try:
     import yaml
 except ImportError:
     sys.stderr.write("error: PyYAML required: pip install pyyaml\n")
     sys.exit(2)
+
+
+def find_skill_dirs(repo_root: Path) -> list[Path]:
+    return sorted(p.parent for p in repo_root.glob("*/SKILL.md"))
+
 
 # Files whose content is not text. The static scanner reads these.
 BINARY_SUFFIXES = {".pyc", ".png", ".jpg", ".jpeg", ".gif"}
