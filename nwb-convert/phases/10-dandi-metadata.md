@@ -15,10 +15,10 @@ and approved every change.
 ### Step 1: Load the dandiset-metadata Skill
 
 The metadata work is done by the `dandiset-metadata` skill, maintained by the DANDI project
-at https://github.com/dandi/dandi-skills. It is a separate plugin, so the user may or may not
-have it. If it is among your available skills, invoke it and follow its workflow.
+at https://github.com/dandi/dandi-skills. If it is installed, invoke it and follow its
+workflow.
 
-If it is not, fetch it and read its instructions directly:
+If it is not installed, fetch it and read its instructions directly:
 
 ```bash
 SKILLS=~/.cache/dandi-skills
