@@ -1,11 +1,10 @@
 ---
 name: nwb-convert
 description: >
-  Lead a conversation to convert neurophysiology data to NWB format and publish on DANDI.
-  Guides the user (typically a lab experimentalist) through experiment discovery, data inspection,
-  metadata collection, synchronization analysis, code generation, ontology annotation, testing, DANDI upload,
-  Dandiset metadata, and example notebook generation. Generates a documented, pip-installable git repo using
-  NeuroConv and PyNWB.
+  Convert neurophysiology data to NWB format and publish on DANDI. Guides through experiment
+  discovery, data inspection, metadata collection, synchronization, code generation, ontology
+  annotation, testing, upload, and Dandiset metadata. Generates a pip-installable conversion
+  repo using NeuroConv and PyNWB.
 argument-hint: "[data path | Google Drive URL | conversion repo] [--stacked]"
 ---
 

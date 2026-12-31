@@ -16,7 +16,7 @@
   "plugins": [
     {
       "name": "nwb-skills",
-      "description": "Skills for working with the Neurodata Without Borders (NWB) data standard: convert neurophysiology data to NWB and publish it on DANDI (nwb-convert), and create NWB Neurodata Extensions (ndx-builder).",
+      "description": "Skills for working with the Neurodata Without Borders (NWB) data standard, such as converting neurophysiology data to NWB and creating extensions.",
       "source": "./",
       "version": "0.3.0",
       "strict": false,
