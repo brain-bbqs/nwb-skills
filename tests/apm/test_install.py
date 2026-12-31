@@ -37,6 +37,27 @@ def files(directory):
     return {str(path.relative_to(directory)): path.read_bytes() for path in paths if path.name != "LICENSE"}
 
 
+def release(source, tags=()):
+    """Commit everything in `source`, and tag the commit."""
+    identity = ("-c", "user.name=test", "-c", "user.email=test@example.invalid", "-c", "commit.gpgsign=false")
+    run("git", "init", "--quiet", "--initial-branch", "main", cwd=source)
+    run("git", "add", "--force", ".", cwd=source)  # also files that a cache folder ignores
+    run("git", *identity, "commit", "--quiet", "--message", "Release", cwd=source)
+    for tag in tags:
+        run("git", "update-ref", f"refs/tags/{tag}", "HEAD", cwd=source)
+
+
+def stand_in(env, repository, source):
+    """`env`, with Git fetching `source` in place of a repository on GitHub."""
+    env = dict(env)
+    count = int(env.get("GIT_CONFIG_COUNT", 0))
+    for offset, suffix in enumerate(("", ".git")):  # APM tries both spellings
+        env[f"GIT_CONFIG_KEY_{count + offset}"] = f"url.{source.as_uri()}.insteadOf"
+        env[f"GIT_CONFIG_VALUE_{count + offset}"] = f"https://github.com/{repository}{suffix}"
+    env["GIT_CONFIG_COUNT"] = str(count + 2)
+    return env
+
+
 @pytest.fixture(scope="module")
 def env(tmp_path_factory):
     """An environment where `REPOSITORY` is a copy of the skills here, with their version tags."""
@@ -45,21 +66,10 @@ def env(tmp_path_factory):
     for skill in SKILLS:
         shutil.copytree(skill, source / skill.name, ignore=shutil.ignore_patterns("__pycache__"))
     shutil.copy(REPO / "LICENSE", source)
-    identity = ("-c", "user.name=test", "-c", "user.email=test@example.invalid", "-c", "commit.gpgsign=false")
-    run("git", "init", "--quiet", cwd=source)
-    run("git", "add", "--force", ".", cwd=source)  # also files that a cache folder ignores
-    run("git", *identity, "commit", "--quiet", "--message", "Release", cwd=source)
-    for tag in wanted_tags(REPO):
-        run("git", "update-ref", f"refs/tags/{tag}", "HEAD", cwd=source)
-
+    release(source, wanted_tags(REPO))
     env = {**os.environ, "APM_HOME": str(root / "home"), "APM_CACHE_DIR": str(root / "cache")}
     env.pop("CLAUDECODE", None)  # APM also installs for the agent that it runs in
-    count = int(env.get("GIT_CONFIG_COUNT", 0))
-    for offset, suffix in enumerate(("", ".git")):  # APM tries both spellings
-        env[f"GIT_CONFIG_KEY_{count + offset}"] = f"url.{source.as_uri()}.insteadOf"
-        env[f"GIT_CONFIG_VALUE_{count + offset}"] = f"https://github.com/{REPOSITORY}{suffix}"
-    env["GIT_CONFIG_COUNT"] = str(count + 2)
-    return env
+    return stand_in(env, REPOSITORY, source)
 
 
 @pytest.fixture(scope="module")
@@ -97,11 +107,21 @@ def test_restore_from_lock(project, env, tmp_path):
 
 def test_dependency_can_be_pinned(env, tmp_path):
     """A project can choose its own version of dandiset-metadata next to nwb-convert."""
-    older = "0c36a8259434b2dd49f302f48d5e4b29e8dbd309"  # APM refuses it if nwb-convert asks for a branch
-    run("git", "init", "--quiet", cwd=tmp_path)
+    skill = tmp_path / "source/dandiset-metadata"
+    skill.mkdir(parents=True)
+    (skill / "SKILL.md").write_text("---\nname: dandiset-metadata\ndescription: Stand-in.\n---\n")
+    (skill / "apm.yml").write_text('name: dandiset-metadata\nversion: "0.1.0"\n')
+    release(skill.parent, ["dandiset-metadata--v0.1.0"])
+    (skill / "new.md").write_text("Not released yet.\n")
+    release(skill.parent)
+    env = stand_in({**env, "APM_CACHE_DIR": str(tmp_path / "cache")}, "dandi/dandi-skills", skill.parent)
+
+    project = tmp_path / "project"
+    project.mkdir()
+    run("git", "init", "--quiet", cwd=project)
     nwb_convert = f"{REPOSITORY}/nwb-convert#{VERSIONS['nwb-convert']}"
-    for package in (nwb_convert, f"dandi/dandi-skills/dandiset-metadata#{older}"):
-        run("apm", "install", package, "--target", "claude", cwd=tmp_path, env=env)
-    lock = yaml.safe_load((tmp_path / "apm.lock.yaml").read_text())
+    for package in (nwb_convert, "dandi/dandi-skills/dandiset-metadata#0.1.0"):
+        run("apm", "install", package, "--target", "claude", cwd=project, env=env)
+    lock = yaml.safe_load((project / "apm.lock.yaml").read_text())
     (locked,) = [entry for entry in lock["dependencies"] if entry["name"] == "dandiset-metadata"]
-    assert locked["resolved_commit"] == older
+    assert locked["resolved_tag"] == "dandiset-metadata--v0.1.0"

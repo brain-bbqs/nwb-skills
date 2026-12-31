@@ -1,6 +1,7 @@
 # Mounting a Google Drive Folder
 
-Used in Phase 1 (Step 0c) when the user gives a Google Drive folder URL instead of a local path.
+Used in Phase 1 (Step 0c) when the user gives a Google Drive folder URL and chooses to mount it.
+Do not follow these steps unless the user chose rclone.
 rclone mounts the folder as a local read-only filesystem, so files are streamed on demand and the
 inspection and conversion code treats them as local files.
 
@@ -19,27 +20,38 @@ The folder ID is the string after `/folders/`.
 which rclone
 ```
 
-If it is missing:
+If it is missing, show the user the commands below for their system and ask before you run them.
+On Linux, include the FUSE package from Step 2 in the same question if it is missing too. If the
+user says no, or has no administrator rights on Linux, go back to Step 0c and use a local copy.
+
 - macOS: install the precompiled binary from rclone.org. The Homebrew build of rclone does not
   support mounting on macOS (it is fine for `ls`, `copy`, `config` and other commands).
   ```bash
-  ARCH=$(uname -m | sed 's/x86_64/amd64/')
+  VERSION=v1.76.1
+  case "$(uname -m)" in
+    arm64) ARCH=arm64; SHA256=f8a11796fca19cf93e8f2ea9975c63ce976b48975af3f3ccf734441479eac292 ;;
+    x86_64) ARCH=amd64; SHA256=e87e6578a46f1f4fc6c47f06cc998b738c6ef4499ead8409f1a85fef63386213 ;;
+  esac
   DOWNLOAD_DIR=$(mktemp -d)
-  curl -L -o "$DOWNLOAD_DIR/rclone.zip" "https://downloads.rclone.org/rclone-current-osx-${ARCH}.zip"
-  unzip -o "$DOWNLOAD_DIR/rclone.zip" -d "$DOWNLOAD_DIR"
-  mkdir -p ~/.local/bin
-  cp "$DOWNLOAD_DIR"/rclone-*-osx-${ARCH}/rclone ~/.local/bin/rclone
-  chmod +x ~/.local/bin/rclone
+  curl -fL -o "$DOWNLOAD_DIR/rclone.zip" "https://downloads.rclone.org/$VERSION/rclone-$VERSION-osx-$ARCH.zip"
+  echo "$SHA256  $DOWNLOAD_DIR/rclone.zip" | shasum -a 256 -c - &&
+    unzip -q "$DOWNLOAD_DIR/rclone.zip" -d "$DOWNLOAD_DIR" &&
+    mkdir -p ~/.local/bin &&
+    cp "$DOWNLOAD_DIR/rclone-$VERSION-osx-$ARCH/rclone" ~/.local/bin/rclone
   ```
+  If the checksum does not match, nothing is installed. Tell the user, and do not install the
+  file another way. Maintainers: to move to a newer version, change `VERSION` and take both
+  checksums from `https://downloads.rclone.org/<version>/SHA256SUMS`.
+
   If a Homebrew `rclone` is also installed, call `~/.local/bin/rclone` by its full path for the
   mount command, or put `~/.local/bin` first on `PATH`.
-- Linux: `sudo -v ; curl https://rclone.org/install.sh | sudo bash`, or `sudo apt install rclone`.
+- Linux: `sudo apt install rclone`, or the same package from the distribution's package manager.
 
 ## Step 2: FUSE (Linux only)
 
 On Linux, `rclone mount` needs FUSE. Check with `which fusermount3 || which fusermount`; if neither
-exists, `sudo apt install fuse3`. On macOS, use `rclone nfsmount` (Step 4), which runs its own NFS
-server and needs no FUSE.
+exists, run `sudo apt install fuse3`, after the user has agreed to it. On macOS, use
+`rclone nfsmount` (Step 4), which runs its own NFS server and needs no FUSE.
 
 ## Step 3: Configure the Google Drive remote
 
