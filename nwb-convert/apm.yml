@@ -1,5 +1,5 @@
 name: nwb-convert
-version: "0.2.1"
+version: "0.3.0"
 description: "Convert neurophysiology data to NWB format and publish on DANDI. Guides through experiment discovery, data inspection, metadata collection, synchronization, code generation, ontology annotation, testing, upload, and Dandiset metadata. Generates a pip-installable conversion repo using NeuroConv and PyNWB."
 author: Paul Adkisson-Floro, Ben Dichter
 license: MIT
