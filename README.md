@@ -17,7 +17,7 @@ Install [Claude Code](https://docs.anthropic.com/en/docs/claude-code/getting-sta
 
 ```
 /plugin marketplace add NeurodataWithoutBorders/nwb-skills
-/plugin install nwb-skills@nwb-skills
+/plugin install nwb-skills
 ```
 
 ### Claude app
