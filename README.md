@@ -28,21 +28,6 @@ In the Claude app (web, desktop, or Cowork), go to [claude.ai/customize/plugins]
 
 After an upload to DANDI, `nwb-convert` uses the `dandiset-metadata` skill, which the DANDI project maintains in [dandi/dandi-skills](https://github.com/dandi/dandi-skills). You do not have to install it: `nwb-convert` downloads it when it is missing. To use it on its own as well, follow the [installation instructions there](https://github.com/dandi/dandi-skills#installation).
 
-### Upgrading from the separate plugins
-
-`nwb-convert` and `ndx-builder` used to be separate plugins in this marketplace. To switch to the combined one in Claude Code, run the following commands and start a new session:
-
-```
-/plugin marketplace update nwb-skills
-/plugin install nwb-skills@nwb-skills
-```
-
-`/nwb-convert` and `/ndx-builder` work as before. The full names are now `/nwb-skills:nwb-convert` and `/nwb-skills:ndx-builder`.
-
-The `dandiset-metadata` plugin that came with `nwb-convert` is no longer in this marketplace and stops loading. Remove it with `/plugin uninstall dandiset-metadata@nwb-skills`. To keep using the skill on its own, see [DANDI metadata](#dandi-metadata).
-
-In the Claude app, select **Check for updates** for this marketplace, add `nwb-skills`, and remove the old plugins.
-
 ## Available Skills
 
 ### nwb-convert
