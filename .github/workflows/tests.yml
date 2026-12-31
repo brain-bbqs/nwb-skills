@@ -1,4 +1,4 @@
-name: Validate skills
+name: tests
 
 on:
   pull_request:
@@ -9,14 +9,14 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: validate-${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
-  validate:
+  tests:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
