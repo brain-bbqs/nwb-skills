@@ -27,7 +27,7 @@ In the Claude app (web, desktop, or Cowork), go to [claude.ai/customize/plugins]
 
 After an upload to DANDI, `nwb-convert` uses the `dandiset-metadata` skill, which the DANDI project maintains in [dandi/dandi-skills](https://github.com/dandi/dandi-skills). You do not have to install it: `nwb-convert` downloads it when it is missing. To use it on its own as well, follow the [installation instructions there](https://github.com/dandi/dandi-skills#installation).
 
-### APM
+### Agent Package Manager (APM)
 
 [APM](https://microsoft.github.io/apm/) installs the skills for Claude Code and for other agents, and records which version of each skill a project uses. [Install APM](https://microsoft.github.io/apm/getting-started/installation/) first, for example with `pip install apm-cli`. Then run one or both of these in the project's directory:
 
