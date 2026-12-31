@@ -214,4 +214,8 @@ generously — they make the conversation faster and reduce ambiguity.
 11. NEVER write a HED tag from memory, and NEVER invent what a coded value means. Find tags by
     searching the HED schema and validate every string. Take the meaning of a value from the
     lab. Leave a value without HED, or a column without meanings, rather than guess.
+12. NEVER install software on the user's computer, or run a command with `sudo`, without asking
+    first. Say what it is, why the conversion needs it, and which command you will run. This does
+    not apply to Python packages in the conversion repo's own environment. NEVER pipe a
+    downloaded script into a shell.
 </instructions>
