@@ -1,10 +1,14 @@
 """Each skill's `apm.yml` is a complete APM manifest and agrees with the plugin marketplace."""
 
 import json
+import sys
+from pathlib import Path
 
 import pytest
 import yaml
-from tag_skills import REPO, SEMVER, find_skills
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "ci"))
+from tag_skills import REPO, SEMVER, find_skills  # noqa: E402
 
 PLUGINS = json.loads((REPO / ".claude-plugin/marketplace.json").read_text())["plugins"]
 
