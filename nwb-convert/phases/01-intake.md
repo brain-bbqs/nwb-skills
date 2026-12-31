@@ -143,8 +143,22 @@ this venv. When running Python via Bash, use the venv's Python explicitly:
 ### Step 0c: Google Drive Data Source (if applicable)
 
 Skip this step inside NWB GUIDE (data is selected with a file picker). If the user gives a Google
-Drive folder URL, follow `knowledge/google-drive-mount.md` to mount it read-only with rclone
-outside the repo, and use the absolute mount path as the data directory from here on.
+Drive folder URL, ask how they want to make the data available:
+
+```
+Your data is on Google Drive, and I need to read it as files on this computer. Which would you
+prefer?
+
+<choices>
+<choice>I'll give you a local copy (downloaded, or synced with Google Drive for desktop)</choice>
+<choice>Mount the folder with rclone (reads files as needed, without a full download)</choice>
+</choices>
+```
+
+- **Local copy**: ask for its path, outside the repo, and use it as the data directory.
+- **rclone**: only if the user chooses it, follow `knowledge/google-drive-mount.md` to mount the
+  folder read-only outside the repo, and use the absolute mount path as the data directory from
+  here on.
 
 ### Opening Questions
 
