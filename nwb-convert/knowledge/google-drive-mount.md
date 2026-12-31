@@ -17,12 +17,12 @@ The folder ID is the string after `/folders/`.
 ## Step 1: Install rclone
 
 ```bash
-which rclone
+which rclone || ls ~/.local/bin/rclone
 ```
 
-If it is missing, show the user the commands below for their system and ask before you run them.
-On Linux, include the FUSE package from Step 2 in the same question if it is missing too. If the
-user says no, or has no administrator rights on Linux, go back to Step 0c and use a local copy.
+On macOS, only `~/.local/bin/rclone` counts. If rclone is missing, show the user the commands below
+for their system and ask whether to install it. If the user says no, or has no administrator rights
+on Linux, go back to Step 0c and use a local copy.
 
 - macOS: install the precompiled binary from rclone.org. The Homebrew build of rclone does not
   support mounting on macOS (it is fine for `ls`, `copy`, `config` and other commands).
@@ -43,14 +43,17 @@ user says no, or has no administrator rights on Linux, go back to Step 0c and us
   file another way. Maintainers: to move to a newer version, change `VERSION` and take both
   checksums from `https://downloads.rclone.org/<version>/SHA256SUMS`.
 
-  If a Homebrew `rclone` is also installed, call `~/.local/bin/rclone` by its full path for the
-  mount command, or put `~/.local/bin` first on `PATH`.
+  `~/.local/bin` is usually not on `PATH` on macOS, and a Homebrew `rclone` may be found first, so
+  write `~/.local/bin/rclone` wherever the steps below say `rclone`.
 - Linux: `sudo apt install rclone`, or the same package from the distribution's package manager.
+  `sudo` asks for a password, which you cannot type, so give the user the command to run in their
+  own terminal. Add `fuse3` to it if Step 2 finds FUSE missing. Continue when `which rclone` finds
+  it.
 
 ## Step 2: FUSE (Linux only)
 
 On Linux, `rclone mount` needs FUSE. Check with `which fusermount3 || which fusermount`; if neither
-exists, run `sudo apt install fuse3`, after the user has agreed to it. On macOS, use
+exists, the user installs it like rclone, with `sudo apt install fuse3`. On macOS, use
 `rclone nfsmount` (Step 4), which runs its own NFS server and needs no FUSE.
 
 ## Step 3: Configure the Google Drive remote
@@ -59,9 +62,15 @@ exists, run `sudo apt install fuse3`, after the user has agreed to it. On macOS,
 rclone listremotes
 ```
 
-If there is no Drive remote, create one named `gdrive`:
+If there is no Drive remote, the user creates one named `gdrive`. For this they need their own
+Google client ID, because the one that rclone shares between all its users is being retired. They
+create it by following https://rclone.org/drive/#making-your-own-client-id. If they do not want to,
+go back to Step 0c and use a local copy.
+
+Give the user this command to run in their own terminal, so that the secret does not become part of
+this conversation:
 ```bash
-rclone config create gdrive drive
+rclone config create gdrive drive client_id <client ID> client_secret <client secret> scope drive.readonly
 ```
 
 This opens a browser for Google sign-in. Tell the user:
@@ -69,9 +78,10 @@ This opens a browser for Google sign-in. Tell the user:
 > Drive. Please sign in with the Google account that has access to the data folder
 > and grant permission.
 
-On a machine without a browser, the user runs `rclone config` there, answers `n` when asked
-whether to use a web browser, runs `rclone authorize "drive"` on a machine that has a browser,
-and pastes the printed token at the `config_token>` prompt.
+On a machine without a browser, the user runs `rclone config` there, enters the client ID and
+secret, chooses the read-only scope, answers `n` when asked whether to use a web browser, runs the
+`rclone authorize` command that it prints on a machine that has a browser and rclone, and pastes
+the printed token at the `config_token>` prompt.
 
 Check the remote works:
 ```bash
@@ -112,8 +122,8 @@ rclone mount "gdrive:" "$MOUNT_POINT" \
 ## Step 5: Verify and record the path
 
 ```bash
-ls "$MOUNT_POINT"
-mount | grep "$MOUNT_POINT"
+ls "$HOME/source_data"
+mount | grep "$HOME/source_data"
 ```
 
 Report what is visible:
@@ -121,7 +131,7 @@ Report what is visible:
 > [file listing]
 
 If the mount is empty or fails, check the folder ID, that the authorized Google account can open
-the folder, and that `mount | grep "$MOUNT_POINT"` lists the mount.
+the folder, and that `mount | grep "$HOME/source_data"` lists the mount.
 
 Use the absolute mount path (for example `/home/user/source_data`) as the data directory in every
 later phase. Generated scripts reference that path or take it as an argument, never the Drive URL.

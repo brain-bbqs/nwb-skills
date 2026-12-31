@@ -161,11 +161,14 @@ prefer?
 
 <choices>
 <choice>I'll give you a local copy (downloaded, or synced with Google Drive for desktop)</choice>
-<choice>Mount the folder with rclone (reads files as needed, without a full download)</choice>
+<choice>Mount the folder with rclone (reads files as needed, without a full download; needs a one-time setup in Google Cloud, and on Linux administrator rights if rclone is not installed)</choice>
 </choices>
 ```
 
-- **Local copy**: ask for its path, outside the repo, and use it as the data directory.
+- **Local copy**: ask for its path, outside the repo, and use it as the data directory. If there
+  is no copy yet, ask the user to download the folder (Google Drive for desktop exists only for
+  macOS and Windows). Go on with the Opening Questions meanwhile, and inspect the folder only once
+  the user says that the copy is complete and any zip files are extracted.
 - **rclone**: only if the user chooses it, follow `knowledge/google-drive-mount.md` to mount the
   folder read-only outside the repo, and use the absolute mount path as the data directory from
   here on.
@@ -325,7 +328,7 @@ After this phase, update `conversion_notes.md` with:
 - Existing public data: [URL or "none"]
 - Analysis code: [URL or path or "none"]
 - Existing data readers: [description or "none"]
-- Data source: [local path / Google Drive: <url> → mounted at <mount_path>]
+- Data source: [local path / Google Drive: <url> → local copy or mount at <path>]
 
 ## Subjects
 | subject_id | species | sex | date_of_birth | genotype | weight | group |
