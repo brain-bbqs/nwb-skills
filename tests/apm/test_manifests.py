@@ -44,6 +44,16 @@ def test_metadata(manifest, frontmatter):
     assert not {"version", "author", "license"} & (frontmatter.keys() | frontmatter.get("metadata", {}).keys())
 
 
+def test_dependencies_can_be_pinned(manifest):
+    """With a branch as `ref`, a project could not choose another version of the dependency."""
+    for entry in manifest.get("dependencies", {}).get("apm", []):
+        assert entry.get("ref", "^").startswith(("^", "~"))
+
+
+def test_tox_installs_skill(skill):
+    assert f"{{toxinidir}}/{skill.name}" in (REPO / "tox.ini").read_text()
+
+
 def test_marketplace_agrees(skill, manifest):
     """The skill is in exactly one plugin, which has the skill's version if it holds nothing else."""
     (plugin,) = [plugin for plugin in PLUGINS if f"./{skill.name}" in plugin["skills"]]
