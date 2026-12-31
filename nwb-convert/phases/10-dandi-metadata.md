@@ -16,8 +16,8 @@ and approved every change.
 
 The metadata work is done by the `dandiset-metadata` skill, maintained by the DANDI project
 at https://github.com/dandi/dandi-skills. It is a dependency of this plugin, installed from
-DANDI's own `dandi-skills` marketplace, so in Claude Code it is normally installed already;
-invoke it and follow its workflow.
+DANDI's own `dandi-skills` marketplace, and of this skill's APM package, so it is normally
+installed already; invoke it and follow its workflow.
 
 If it is not available (for example inside NWB GUIDE, or when this skill was installed
 by copying the folder), fetch it and read its instructions directly:

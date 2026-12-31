@@ -1,0 +1,87 @@
+"""Install the skills with the real APM, from a tagged copy of this repository.
+
+The copy stands in for GitHub: Git is told to fetch it wherever APM asks for `REPOSITORY`, a
+name that does not exist there. `nwb-convert` depends on a skill in dandi/dandi-skills, which
+is fetched from GitHub.
+"""
+
+import os
+import shutil
+import subprocess
+
+import pytest
+import yaml
+from conftest import REPO
+from tag_skills import find_skills, wanted_tags
+
+REPOSITORY = "apm-fixtures/nwb-skills"
+SKILLS = find_skills(REPO)
+VERSIONS = {skill.name: yaml.safe_load((skill / "apm.yml").read_text())["version"] for skill in SKILLS}
+
+
+def run(*args, cwd, env=None):
+    subprocess.run(args, cwd=cwd, env=env, check=True)
+
+
+def files(directory):
+    """The content of every file, without the repository LICENSE that APM adds to each skill."""
+    paths = [path for path in directory.rglob("*") if path.is_file() and "__pycache__" not in path.parts]
+    return {str(path.relative_to(directory)): path.read_bytes() for path in paths if path.name != "LICENSE"}
+
+
+@pytest.fixture(scope="module")
+def env(tmp_path_factory):
+    """An environment where `REPOSITORY` is a copy of the skills here, with their version tags."""
+    root = tmp_path_factory.mktemp("apm")
+    source = root / "source"
+    for skill in SKILLS:
+        shutil.copytree(skill, source / skill.name, ignore=shutil.ignore_patterns("__pycache__"))
+    shutil.copy(REPO / "LICENSE", source)
+    identity = ("-c", "user.name=test", "-c", "user.email=test@example.invalid", "-c", "commit.gpgsign=false")
+    run("git", "init", "--quiet", cwd=source)
+    run("git", "add", ".", cwd=source)
+    run("git", *identity, "commit", "--quiet", "--message", "Release", cwd=source)
+    for tag in wanted_tags(REPO):
+        run("git", "update-ref", f"refs/tags/{tag}", "HEAD", cwd=source)
+
+    env = {**os.environ, "APM_HOME": str(root / "home"), "APM_CACHE_DIR": str(root / "cache")}
+    env.pop("CLAUDECODE", None)  # APM also installs for the agent that it runs in
+    count = int(env.get("GIT_CONFIG_COUNT", 0))
+    for offset, suffix in enumerate(("", ".git")):  # APM tries both spellings
+        env[f"GIT_CONFIG_KEY_{count + offset}"] = f"url.{source.as_uri()}.insteadOf"
+        env[f"GIT_CONFIG_VALUE_{count + offset}"] = f"https://github.com/{REPOSITORY}{suffix}"
+    env["GIT_CONFIG_COUNT"] = str(count + 2)
+    return env
+
+
+@pytest.fixture(scope="module")
+def project(tmp_path_factory, env):
+    """A project that has installed every skill by version, as the README describes."""
+    project = tmp_path_factory.mktemp("project")
+    run("git", "init", "--quiet", cwd=project)
+    for name, version in VERSIONS.items():
+        run("apm", "install", f"{REPOSITORY}/{name}#{version}", "--target", "claude", cwd=project, env=env)
+    return project
+
+
+def test_versions_are_locked(project):
+    lock = yaml.safe_load((project / "apm.lock.yaml").read_text())
+    locked = {entry["virtual_path"]: entry for entry in lock["dependencies"] if entry["repo_url"] == REPOSITORY}
+    assert {name: entry["version"] for name, entry in locked.items()} == VERSIONS
+    assert sorted(entry["resolved_tag"] for entry in locked.values()) == wanted_tags(REPO)
+
+
+def test_skills_are_installed_whole(project):
+    installed = project / ".claude/skills"
+    for skill in SKILLS:
+        assert files(installed / skill.name) == files(skill)
+    assert {path.name for path in installed.iterdir()} == {*VERSIONS, "dandiset-metadata"}
+
+
+def test_restore_from_lock(project, env, tmp_path):
+    for name in ("apm.yml", "apm.lock.yaml"):
+        shutil.copy(project / name, tmp_path)
+    run("git", "init", "--quiet", cwd=tmp_path)
+    run("apm", "install", "--frozen", cwd=tmp_path, env=env)
+    run("apm", "audit", "--ci", cwd=tmp_path, env=env)
+    assert files(tmp_path / ".claude/skills") == files(project / ".claude/skills")
