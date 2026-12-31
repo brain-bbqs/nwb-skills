@@ -6,13 +6,13 @@ Agent skills for working with [Neurodata Without Borders (NWB)](https://www.nwb.
 |---|---|
 | [nwb-convert](#nwb-convert) | Convert a lab's data to NWB and publish it on DANDI |
 | [ndx-builder](#ndx-builder) | Create an NWB extension |
-| [dandiset-metadata](#dandiset-metadata) | Fill in the metadata of a dandiset (maintained in [dandi/dandi-skills](https://github.com/dandi/dandi-skills)) |
 
 ## Installation
 
-Install [Claude Code](https://docs.anthropic.com/en/docs/claude-code/getting-started), then add this repository as a plugin marketplace:
+Install [Claude Code](https://docs.anthropic.com/en/docs/claude-code/getting-started), then add this repository as a plugin marketplace, along with DANDI's, which `nwb-convert` depends on:
 
 ```
+/plugin marketplace add dandi/dandi-skills
 /plugin marketplace add NeurodataWithoutBorders/nwb-skills
 ```
 
@@ -23,7 +23,9 @@ Then install the skills you want:
 /plugin install ndx-builder@nwb-skills
 ```
 
-Installing `nwb-convert` also installs `dandiset-metadata`, which it uses after an upload to DANDI.
+Installing `nwb-convert` also installs the `dandiset-metadata` skill from [dandi/dandi-skills](https://github.com/dandi/dandi-skills), which it uses after an upload to DANDI. The install fails if that marketplace has not been added. `ndx-builder` does not need it.
+
+If you installed `nwb-convert` when `dandiset-metadata` was still listed here, add the `dandi/dandi-skills` marketplace; until then `nwb-convert` does not load.
 
 ## Available Skills
 
@@ -40,7 +42,7 @@ Convert neurophysiology data to [NWB](https://www.nwb.org/) format and publish o
 7. **Testing & Validation** - Convert one session, then every session, validate with NWB Inspector, and fix issues iteratively
 8. **Local Notebooks** - Write a review notebook per data stream and a demo notebook that load the converted files
 9. **DANDI Upload** - Organize and upload validated NWB files to the DANDI Archive
-10. **DANDI Metadata** - Fill in authors, funding, publications, and subject terms with the `dandiset-metadata` skill
+10. **DANDI Metadata** - Fill in authors, funding, publications, and subject terms with the `dandiset-metadata` skill from [dandi/dandi-skills](https://github.com/dandi/dandi-skills)
 11. **Example Notebook** - Write a streaming example notebook and submit it to dandi/example-notebooks
 
 **Supported modalities:**
@@ -87,15 +89,6 @@ Create a [Neurodata Extension (NDX)](https://nwb-extensions.github.io/) for data
 ```
 /ndx-builder ndx-my-extension
 ```
-
-### dandiset-metadata
-
-Populate or improve the metadata of a dandiset on DANDI: contributors with ORCIDs and ROR
-affiliations, the contact person, funders with award numbers, related publications and code,
-subject terms, keywords, license, and ethics approval. Every identifier comes from a live
-lookup. This skill is maintained by the DANDI project in
-[dandi/dandi-skills](https://github.com/dandi/dandi-skills) and listed here so that
-`nwb-convert` can use it after an upload; installing `nwb-convert` installs it as a dependency.
 
 ## Development
 

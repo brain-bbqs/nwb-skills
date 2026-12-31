@@ -9,18 +9,27 @@
     "description": "Skills for working with the Neurodata Without Borders (NWB) data standard.",
     "version": "0.1.0"
   },
+  "allowCrossMarketplaceDependenciesOn": [
+    "dandi-skills"
+  ],
+  "renames": {
+    "dandiset-metadata": null
+  },
   "plugins": [
     {
       "name": "nwb-convert",
       "description": "Convert neurophysiology data to NWB format and publish on DANDI. Guides through experiment discovery, data inspection, metadata collection, synchronization, code generation, ontology annotation, testing, upload, and Dandiset metadata. Generates a pip-installable conversion repo using NeuroConv and PyNWB.",
       "source": "./",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "strict": false,
       "skills": [
         "./nwb-convert"
       ],
       "dependencies": [
-        "dandiset-metadata"
+        {
+          "name": "dandiset-metadata",
+          "marketplace": "dandi-skills"
+        }
       ]
     },
     {
@@ -31,21 +40,6 @@
       "strict": false,
       "skills": [
         "./ndx-builder"
-      ]
-    },
-    {
-      "name": "dandiset-metadata",
-      "description": "Populate or improve dandiset metadata on the DANDI Archive: contributors with ORCIDs and ROR affiliations, funders and awards, related publications, subject terms, keywords, license, and ethics approval. Maintained by DANDI in dandi/dandi-skills.",
-      "source": {
-        "source": "git-subdir",
-        "url": "https://github.com/dandi/dandi-skills.git",
-        "path": "dandiset-metadata",
-        "ref": "main"
-      },
-      "version": "0.1.0",
-      "strict": false,
-      "skills": [
-        "./"
       ]
     }
   ]
