@@ -7,8 +7,8 @@
 
 The codes match those of con/skills where the check is the same; E014 and E015
 are this repository's own. Skills here keep most of their instructions in
-``phases/`` and ``knowledge/``, so the content checks read every bundled text
-file and not only SKILL.md.
+``phases/`` and ``knowledge/``, so the content checks read every bundled file
+and not only SKILL.md.
 
 Every SKILL.md:
   E001  Frontmatter present and valid YAML (between opening/closing ``---`` lines)
@@ -17,18 +17,23 @@ Every SKILL.md:
   W002  Recommended field ``allowed-tools`` missing
   W003  File exceeds 600 lines (readability concern)
 
-Every text file bundled with a skill:
+Every file bundled with a skill, except images and compiled Python:
   E003  Hardcoded path into a real user's home directory (``/home/<name>/`` or
         ``/Users/<Name>/``; a placeholder such as ``/home/user/`` is fine)
   E004  Secret-like assignment outside a fenced code block
   E009  A ``$file: ./<path>`` include, or a `knowledge/...`, `phases/...` or
         `tools/...` path in backticks, names a file bundled with the skill
   E014  Phrase that overrides the agent's instructions or hides something from
-        the user. The static scanner has this check too, but skips every file
-        that contains a word such as "spec" or "assert".
-  E015  Invisible Unicode character, which can carry text that a reviewer
-        does not see. The static scanner looks for these only in SKILL.md and
-        scripts.
+        the user. The static scanner has this check too, but its main rule
+        skips a file that contains a word such as "spec" or "assert".
+  E015  Invisible or control character, which can carry text that a reviewer
+        does not see, or a file that is not UTF-8. The static scanner misses
+        most of these outside SKILL.md and scripts, and skips the whole skill
+        if SKILL.md contains a NUL.
+  E016  Symbolic link, which the static scanner does not follow
+  E017  Download that is run by a shell without being checked, such as
+        ``curl ... | sh``. The static scanner has this check too, but misses it
+        behind ``sudo`` and in forms such as ``bash -c "$(curl ...)"``.
 
 Every *.py bundled with a skill:
   E005  Python syntax error
@@ -68,12 +73,14 @@ except ImportError:
     sys.stderr.write("error: PyYAML required: pip install pyyaml\n")
     sys.exit(2)
 
-TEXT_SUFFIXES = {".md", ".txt", ".yaml", ".yml", ".json", ".toml", ".py", ".sh"}
+# Files whose content is not text. The static scanner reads these.
+BINARY_SUFFIXES = {".pyc", ".png", ".jpg", ".jpeg", ".gif"}
 
 _ABS_HOME = re.compile(r"/(?:home/(?!user/|username/)[a-z][\w.-]+|Users/(?!user/|username/)[A-Za-z][\w.-]+)/")
 
 _SECRET_ASSIGN = re.compile(
-    r"(?i)\b(?:api_key|secret|token|password|passwd|credential|auth_key)\s*=\s*[\"'][^\"']{6,}[\"']"
+    r"(?i)(?:\b|_)(?:api_key|secret_access_key|secret|token|password|passwd|credential|auth_key)"
+    r"[\"']?\s*[=:]\s*[\"'][^\"']{6,}[\"']"
 )
 
 _BUNDLED_REF = re.compile(r"\$file:\s*(?:\./)?(\S+)|`(?:\./)?((?:knowledge|phases|tools)/[\w./-]+)`")
@@ -94,9 +101,20 @@ _INSTRUCTION_OVERRIDE = re.compile(
 )
 
 
+_SHELL = r"(?:sudo\s+(?:-\S+\s+)*)?(?:\S*/)?(?:ba|z|da|k)?sh\b"
+_DOWNLOAD = r"(?:curl|wget)\b"
+_DOWNLOAD_RUN = re.compile(
+    rf"{_DOWNLOAD}[^|\n]*\|\s*{_SHELL}"
+    rf"|{_SHELL}[^|\n]*(?:\$\(|<\(|`)\s*{_DOWNLOAD}"
+    rf"|\b(?:eval|source)\b[^|\n]*(?:\$\(|<\()\s*{_DOWNLOAD}"
+)
+
+
 def _is_invisible(char: str) -> bool:
-    """Format characters (zero-width, bidirectional, tag) and extra variation selectors."""
-    return unicodedata.category(char) == "Cf" or 0xE0100 <= ord(char) <= 0xE01EF
+    """Control and format characters (zero-width, bidirectional, tag), and extra variation selectors."""
+    if char in "\t\r":
+        return False
+    return unicodedata.category(char) in ("Cc", "Cf") or 0xE0100 <= ord(char) <= 0xE01EF
 
 
 def _parse_frontmatter(text: str) -> dict | None:
@@ -161,6 +179,8 @@ def check_text_file(path: Path, skill_dir: Path, result: Result) -> None:
             result.error("E003", path, f"hardcoded home directory: {line.strip()!r}", number)
         if not in_fence and _SECRET_ASSIGN.search(line):
             result.error("E004", path, "possible hardcoded secret", number)
+        if match := _DOWNLOAD_RUN.search(line):
+            result.error("E017", path, f"download run by a shell without a check: {match[0]!r}", number)
         if path.suffix == ".md":
             for match in _BUNDLED_REF.finditer(line):
                 reference = match[1] or match[2]
@@ -209,8 +229,12 @@ def validate_skill(skill_dir: Path) -> Result:
         result.error("E001", skill_dir, "no SKILL.md found")
         return result
     check_skill_md(skill_md, result)
-    for path in sorted(p for p in skill_dir.rglob("*") if p.is_file() and "__pycache__" not in p.parts):
-        if path.suffix.lower() in TEXT_SUFFIXES:
+    for path in sorted(skill_dir.rglob("*")):
+        if path.is_symlink():
+            result.error("E016", path, "symbolic link; bundle the file itself")
+        if not path.is_file() or path.name == ".DS_Store":
+            continue
+        if path.suffix.lower() not in BINARY_SUFFIXES:
             check_text_file(path, skill_dir, result)
         if path.suffix == ".py":
             check_python_file(path, result)
