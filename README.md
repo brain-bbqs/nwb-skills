@@ -9,23 +9,39 @@ Agent skills for working with [Neurodata Without Borders (NWB)](https://www.nwb.
 
 ## Installation
 
-Install [Claude Code](https://docs.anthropic.com/en/docs/claude-code/getting-started), then add this repository as a plugin marketplace, along with DANDI's, which `nwb-convert` depends on:
+All the skills are in one plugin, `nwb-skills`.
+
+### Claude Code
+
+Install [Claude Code](https://docs.anthropic.com/en/docs/claude-code/getting-started), then add this repository as a plugin marketplace and install the plugin:
 
 ```
-/plugin marketplace add dandi/dandi-skills
 /plugin marketplace add NeurodataWithoutBorders/nwb-skills
+/plugin install nwb-skills@nwb-skills
 ```
 
-Then install the skills you want:
+### Claude app
+
+In the Claude app (web, desktop, or Cowork), go to [claude.ai/customize/plugins](https://claude.ai/customize/plugins), select **Add > Add marketplace**, and enter `NeurodataWithoutBorders/nwb-skills`. Then select the `nwb-skills` plugin and **Add**. It also loads in new Claude Code sessions where you are signed in with that account, including Claude Code on the web. If the skills are not there yet in a terminal session, run `/reload-plugins`.
+
+### DANDI metadata
+
+After an upload to DANDI, `nwb-convert` uses the `dandiset-metadata` skill, which the DANDI project maintains in [dandi/dandi-skills](https://github.com/dandi/dandi-skills). You do not have to install it: `nwb-convert` downloads it when it is missing. To use it on its own as well, follow the [installation instructions there](https://github.com/dandi/dandi-skills#installation).
+
+### Upgrading from the separate plugins
+
+`nwb-convert` and `ndx-builder` used to be separate plugins in this marketplace. To switch to the combined one in Claude Code, run the following commands and start a new session:
 
 ```
-/plugin install nwb-convert@nwb-skills
-/plugin install ndx-builder@nwb-skills
+/plugin marketplace update nwb-skills
+/plugin install nwb-skills@nwb-skills
 ```
 
-Installing `nwb-convert` also installs the `dandiset-metadata` skill from [dandi/dandi-skills](https://github.com/dandi/dandi-skills), which it uses after an upload to DANDI. The install fails if that marketplace has not been added. `ndx-builder` does not need it.
+`/nwb-convert` and `/ndx-builder` work as before. The full names are now `/nwb-skills:nwb-convert` and `/nwb-skills:ndx-builder`.
 
-If you installed `nwb-convert` when `dandiset-metadata` was still listed here, add the `dandi/dandi-skills` marketplace; until then `nwb-convert` does not load.
+The `dandiset-metadata` plugin that came with `nwb-convert` is turned off by the switch. To keep using it on its own, see [DANDI metadata](#dandi-metadata).
+
+In the Claude app, select **Check for updates** for this marketplace, add `nwb-skills`, and remove the old plugins.
 
 ## Available Skills
 
