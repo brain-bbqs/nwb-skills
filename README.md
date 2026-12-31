@@ -9,25 +9,23 @@ Agent skills for working with [Neurodata Without Borders (NWB)](https://www.nwb.
 
 ## Installation
 
-Install [Claude Code](https://docs.anthropic.com/en/docs/claude-code/getting-started), then add this repository as a plugin marketplace:
+All the skills are in one plugin, `nwb-skills`.
+
+### Claude Code
+
+Install [Claude Code](https://docs.anthropic.com/en/docs/claude-code/getting-started), then install the plugin from this repository's marketplace:
 
 ```
-/plugin marketplace add NeurodataWithoutBorders/nwb-skills
+/plugin install nwb-skills --marketplace NeurodataWithoutBorders/nwb-skills
 ```
 
-Then install the skills you want:
+### Claude app
 
-```
-/plugin install nwb-convert@nwb-skills
-/plugin install ndx-builder@nwb-skills
-```
+In the Claude app (web, desktop, or Cowork), go to [claude.ai/customize/plugins](https://claude.ai/customize/plugins), select **Add > Add marketplace**, and enter `NeurodataWithoutBorders/nwb-skills`. Then select the `nwb-skills` plugin and **Add**. It also loads in new Claude Code sessions where you are signed in with that account, including Claude Code on the web. If the skills are not there yet in a terminal session, run `/reload-plugins`.
 
-After an upload to DANDI, `nwb-convert` uses the `dandiset-metadata` skill, which the DANDI project maintains in [dandi/dandi-skills](https://github.com/dandi/dandi-skills). `nwb-convert` downloads it when it is not installed. To install it yourself, use DANDI's marketplace:
+### DANDI metadata
 
-```
-/plugin marketplace add dandi/dandi-skills
-/plugin install dandiset-metadata@dandi-skills
-```
+After an upload to DANDI, `nwb-convert` uses the `dandiset-metadata` skill, which the DANDI project maintains in [dandi/dandi-skills](https://github.com/dandi/dandi-skills). You do not have to install it: `nwb-convert` downloads it when it is missing. To use it on its own as well, follow the [installation instructions there](https://github.com/dandi/dandi-skills#installation).
 
 ## Available Skills
 
