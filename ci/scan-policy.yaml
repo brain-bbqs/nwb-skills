@@ -1,0 +1,34 @@
+# Policy for the static scan (`tox -e security-static`), merged on top of the
+# scanner's default policy. A list here replaces the default list.
+policy_name: nwb-skills
+policy_version: "1.0"
+preset_base: balanced
+
+# The scanner treats a file as documentation, and is lenient with it, when its
+# path contains a word such as "reference", "examples", "patterns" or "docs".
+# Every file in these skills is instructions that the agent follows, including
+# knowledge/spec-api-reference.md and phases/07-documentation.md, so none of
+# them gets that treatment.
+rule_scoping:
+  doc_path_indicators: []
+  doc_filename_patterns: []
+
+pipeline:
+  demote_in_docs: false
+
+  # Reviewed exceptions. Each pattern must match a whole pipeline or a whole
+  # code block, so editing one of these commands brings its finding back.
+  # Add an entry only for a command that was reviewed, with the reason.
+  benign_pipe_targets:
+    # False positive: a registry's JSON is read as data by a fixed inline
+    # program (knowledge/external-resources.md). The response is not executed.
+    # The scanner sees only this first line, so review changes to the program.
+    - 'curl -s "https://(www\.ebi\.ac\.uk|api\.ror\.org|api\.crossref\.org)/[^"\s]*" \| python -c "'
+
+    # Accepted risk: runs uv's official installer without checking its
+    # integrity, only when uv is missing (phases/01-intake.md, Step 0b).
+    - '# Ensure uv is installed\s+which uv \|\| \(curl -LsSf https://astral\.sh/uv/install\.sh \| sh\)\s+# Create venv in the conversion repo\s+cd <repo_dir>\s+uv venv\s+source \.venv/bin/activate  # or: source <repo_dir>/\.venv/bin/activate\s+# Install base dependencies \(neuroconv brings pynwb, h5py, pandas, pyyaml\)\s+uv pip install neuroconv dandi nwbinspector remfile'
+
+    # Accepted risk: installs rclone's official macOS binary without checking
+    # its checksum, only when rclone is missing (knowledge/google-drive-mount.md, Step 1).
+    - 'ARCH=\$\(uname -m \| sed ''s/x86_64/amd64/''\)\s+DOWNLOAD_DIR=\$\(mktemp -d\)\s+curl -L -o "\$DOWNLOAD_DIR/rclone\.zip" "https://downloads\.rclone\.org/rclone-current-osx-\$\{ARCH\}\.zip"\s+unzip -o "\$DOWNLOAD_DIR/rclone\.zip" -d "\$DOWNLOAD_DIR"\s+mkdir -p ~/\.local/bin\s+cp "\$DOWNLOAD_DIR"/rclone-\*-osx-\$\{ARCH\}/rclone ~/\.local/bin/rclone\s+chmod \+x ~/\.local/bin/rclone'
