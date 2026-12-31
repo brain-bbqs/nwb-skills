@@ -88,12 +88,14 @@ Check whether uv is installed:
 which uv
 ```
 
-If it is missing, ask before installing it:
+If it is missing, find the first of these that the computer has: `brew install uv`,
+`pipx install uv`, `python3 -m pip install --user uv`. Ask before you run it, and name it in the
+question:
 
 ```
 This conversion needs uv, a tool that installs Python packages. It keeps the packages for
 this conversion separate from your other Python installations. uv is not on this computer
-yet. Shall I install it?
+yet. Shall I install it with `<command>`?
 
 <choices>
 <choice>Yes, install uv</choice>
@@ -101,24 +103,32 @@ yet. Shall I install it?
 </choices>
 ```
 
-- **Yes**: use the first of these that the computer has, and show the user the command you run:
-  `brew install uv`, `pipx install uv`, `python3 -m pip install --user uv`. If `which uv` still
-  finds nothing, add the directory it was installed to (often `~/.local/bin`) to `PATH`. If none
-  of them works, ask the user to install it.
+- **Yes**: run that command. If it fails, tell the user why and continue as under **No**. This
+  happens on recent Ubuntu and Debian, where pip refuses with `externally-managed-environment`.
+  Do not get around that with `--break-system-packages`.
 - **No**: point the user to https://docs.astral.sh/uv/getting-started/installation/. Go on with
-  the Opening Questions below, which do not need uv, and come back to this step once
-  `which uv` finds it.
+  Step 0c and the Opening Questions below, which do not need uv, and come back to this step when
+  the user says that uv is installed.
+
+If `which uv` finds nothing after an install, look for uv where the installer put it, often
+`~/.local/bin/uv`, and call it by its full path in the steps below. For a script that itself needs
+uv, set the path for that command only: `PATH="$HOME/.local/bin:$PATH" <command>`. Do not edit the
+user's shell startup files.
 
 Then create the environment:
 ```bash
-# Create venv in the conversion repo
-cd <repo_dir>
-uv venv
-source .venv/bin/activate  # or: source <repo_dir>/.venv/bin/activate
-
-# Install base dependencies (neuroconv brings pynwb, h5py, pandas, pyyaml)
+# Create venv in the conversion repo and install the base dependencies (neuroconv brings pynwb,
+# h5py, pandas, pyyaml). The && keeps the packages out of another environment if a step fails.
+cd <repo_dir> &&
+uv venv --python ">=3.10" --no-python-downloads &&
+source .venv/bin/activate &&
 uv pip install neuroconv dandi nwbinspector remfile
 ```
+
+If uv finds no suitable Python, ask the user whether uv may download one. uv keeps it separate
+from the user's own Python. If they agree, run the commands again without `--no-python-downloads`.
+If not, ask them to make Python 3.10 or later available (on a cluster, often as a module), and go
+on with Step 0c and the Opening Questions meanwhile.
 
 Format readers (spikeinterface, roiextractors, and their backends) come from NeuroConv
 extras. Once the file formats are known, before Phase 2, install the extra for each one:
@@ -134,7 +144,7 @@ install the repo in editable mode:
 uv pip install -e ".[<conversion_name>]"
 ```
 
-**Important**: All `python3` and `pip` commands in subsequent phases should run inside
+**Important**: All `python3` and `uv pip` commands in subsequent phases should run inside
 this venv. When running Python via Bash, use the venv's Python explicitly:
 ```bash
 <repo_dir>/.venv/bin/python3 -c "import neuroconv; print('OK')"
