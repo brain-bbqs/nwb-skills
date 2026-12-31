@@ -38,7 +38,7 @@ apm install NeurodataWithoutBorders/nwb-skills/nwb-convert --target claude
 apm install NeurodataWithoutBorders/nwb-skills/ndx-builder --target claude
 ```
 
-This puts the skills in `.claude/skills/`, and `nwb-convert` brings `dandiset-metadata` with it. For agents that read `.agents/skills/`, such as Codex, use `--target agent-skills`, and for both, `--target claude,agent-skills`. To install for all of your projects, add `--global`.
+This puts the skills in `.claude/skills/`, and `nwb-convert` brings `dandiset-metadata` with it. For agents that read `.agents/skills/`, such as Codex, use `--target agent-skills`. If you use both, pass `--target claude,agent-skills` from the first install on. To install for all of your projects, add `--global`.
 
 To choose a version, add it to the name: `NeurodataWithoutBorders/nwb-skills/ndx-builder#0.1.0`. In `apm.yml`, the same dependency is `{git: NeurodataWithoutBorders/nwb-skills, path: ndx-builder, ref: 0.1.0}`. The `ref` can also be a range such as `^0.1.0` or a full commit SHA. Each skill is its own package, so install the skills you want rather than the repository as a whole.
 

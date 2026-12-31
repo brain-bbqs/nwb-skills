@@ -8,10 +8,19 @@ is fetched from GitHub.
 import os
 import shutil
 import subprocess
+import sys
+from pathlib import Path
 
 import pytest
 import yaml
-from tag_skills import REPO, find_skills, wanted_tags
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "ci"))
+from tag_skills import REPO, find_skills, wanted_tags  # noqa: E402
+
+# Git sets these for hooks and `git rebase --exec`. With them, the commands below would commit to
+# and tag the repository that is being tested instead of the copy.
+for name in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE"):
+    os.environ.pop(name, None)
 
 REPOSITORY = "apm-fixtures/nwb-skills"
 SKILLS = find_skills(REPO)
@@ -38,7 +47,7 @@ def env(tmp_path_factory):
     shutil.copy(REPO / "LICENSE", source)
     identity = ("-c", "user.name=test", "-c", "user.email=test@example.invalid", "-c", "commit.gpgsign=false")
     run("git", "init", "--quiet", cwd=source)
-    run("git", "add", ".", cwd=source)
+    run("git", "add", "--force", ".", cwd=source)  # also files that a cache folder ignores
     run("git", *identity, "commit", "--quiet", "--message", "Release", cwd=source)
     for tag in wanted_tags(REPO):
         run("git", "update-ref", f"refs/tags/{tag}", "HEAD", cwd=source)
