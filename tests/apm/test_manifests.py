@@ -4,8 +4,7 @@ import json
 
 import pytest
 import yaml
-from conftest import REPO
-from tag_skills import SEMVER, find_skills
+from tag_skills import REPO, SEMVER, find_skills
 
 PLUGINS = json.loads((REPO / ".claude-plugin/marketplace.json").read_text())["plugins"]
 

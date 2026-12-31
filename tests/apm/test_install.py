@@ -11,8 +11,7 @@ import subprocess
 
 import pytest
 import yaml
-from conftest import REPO
-from tag_skills import find_skills, wanted_tags
+from tag_skills import REPO, find_skills, wanted_tags
 
 REPOSITORY = "apm-fixtures/nwb-skills"
 SKILLS = find_skills(REPO)
