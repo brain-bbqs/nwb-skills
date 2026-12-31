@@ -10,7 +10,6 @@
     "version": "0.1.0"
   },
   "renames": {
-    "dandiset-metadata": null,
     "nwb-convert": "nwb-skills",
     "ndx-builder": "nwb-skills"
   },

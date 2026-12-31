@@ -39,7 +39,7 @@ After an upload to DANDI, `nwb-convert` uses the `dandiset-metadata` skill, whic
 
 `/nwb-convert` and `/ndx-builder` work as before. The full names are now `/nwb-skills:nwb-convert` and `/nwb-skills:ndx-builder`.
 
-The `dandiset-metadata` plugin that came with `nwb-convert` is turned off by the switch. To keep using it on its own, see [DANDI metadata](#dandi-metadata).
+The `dandiset-metadata` plugin that came with `nwb-convert` is no longer in this marketplace and stops loading. Remove it with `/plugin uninstall dandiset-metadata@nwb-skills`. To keep using the skill on its own, see [DANDI metadata](#dandi-metadata).
 
 In the Claude app, select **Check for updates** for this marketplace, add `nwb-skills`, and remove the old plugins.
 
