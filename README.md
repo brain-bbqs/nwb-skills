@@ -25,10 +25,6 @@ Install [Claude Code](https://docs.anthropic.com/en/docs/claude-code/getting-sta
 
 In the Claude app (web, desktop, or Cowork), go to [claude.ai/customize/plugins](https://claude.ai/customize/plugins), select **Add > Add marketplace**, and enter `NeurodataWithoutBorders/nwb-skills`. Then select the `nwb-skills` plugin and **Add**. It also loads in new Claude Code sessions where you are signed in with that account, including Claude Code on the web. If the skills are not there yet in a terminal session, run `/reload-plugins`.
 
-### DANDI metadata
-
-After an upload to DANDI, `nwb-convert` uses the `dandiset-metadata` skill, which the DANDI project maintains in [dandi/dandi-skills](https://github.com/dandi/dandi-skills). You do not have to install it: `nwb-convert` downloads it when it is missing. To use it on its own as well, follow the [installation instructions there](https://github.com/dandi/dandi-skills#installation).
-
 ### Agent Package Manager (APM)
 
 [APM](https://microsoft.github.io/apm/) installs the skills for any compatible AI agent and records which versions and dependencies a project uses. [Install APM](https://microsoft.github.io/apm/getting-started/installation/) first, for example with `pip install apm-cli`.
