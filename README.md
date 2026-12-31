@@ -110,7 +110,7 @@ tox -e validate,security-static,security-deps
 | Environment | What it checks |
 |---|---|
 | `validate` | Skill frontmatter, links to bundled files, the plugin marketplace, and every bundled file for prompt injection phrases, invisible characters, secrets, and home directory paths ([ci/validate_skills.py](ci/validate_skills.py)) |
-| `security-static` | [Cisco's skill-scanner](https://github.com/cisco-ai-defense/skill-scanner), for prompt injection, data exfiltration, and unsafe commands. High and critical findings fail. Reviewed exceptions are in [ci/scan-policy.yaml](ci/scan-policy.yaml). |
+| `security-static` | [Cisco's skill-scanner](https://github.com/cisco-ai-defense/skill-scanner), for prompt injection, data exfiltration, and unsafe commands. High and critical findings fail. Reviewed false positives are in [ci/scan-policy.yaml](ci/scan-policy.yaml). |
 | `security-deps` | Known vulnerabilities in the packages that the checks install |
 | `security-llm` | A read-only review of each skill by Claude, using the prompt in [ci/skill-security-review.md](ci/skill-security-review.md). It needs Claude Code and `ANTHROPIC_API_KEY`, so CI does not run it. Run it before merging a change from outside the project. |
 
